@@ -1,0 +1,113 @@
+:root {
+  --ink: #1a1730;
+  --ink-soft: #2c2750;
+  --paper: #f1f0f7;
+  --surface: #ffffff;
+  --line: #d3d0e2;
+  --muted: #5f5b78;
+  --accent: #5a40d9;
+  --accent-dark: #4630b5;
+  --error: #b42318;
+  --error-bg: #fdecea;
+}
+
+*, *::before, *::after { box-sizing: border-box; }
+
+body {
+  margin: 0;
+  font-family: "Segoe UI", system-ui, -apple-system, Roboto, Arial, sans-serif;
+  color: var(--ink);
+  background: var(--paper);
+}
+
+.login {
+  min-height: 100vh;
+  display: grid;
+  grid-template-columns: minmax(320px, 5fr) 6fr;
+}
+
+/* Colonne de marque */
+.login__brand {
+  background: var(--ink);
+  color: #f2f5f8;
+  padding: 3rem;
+  display: flex;
+  flex-direction: column;
+  justify-content: space-between;
+  gap: 2rem;
+}
+.login__logo { display: flex; align-items: center; gap: 0.75rem; }
+.login__mark {
+  width: 2.5rem; height: 2.5rem; display: grid; place-items: center;
+  background: var(--accent); border-radius: 6px;
+  font: 700 1.4rem Georgia, "Times New Roman", serif;
+}
+.login__name { font: 700 1.5rem Georgia, "Times New Roman", serif; letter-spacing: 0.01em; }
+.login__main { display: grid; gap: 2.25rem; }
+.login__tagline {
+  margin: 0; max-width: 24rem;
+  font: 400 1.9rem/1.25 Georgia, "Times New Roman", serif;
+}
+.login__points { list-style: none; margin: 0; padding: 0; max-width: 26rem; }
+.login__points li { padding: 0.95rem 0; border-top: 1px solid var(--ink-soft); }
+.login__points li:last-child { border-bottom: 1px solid var(--ink-soft); }
+.login__points strong { display: block; margin-bottom: 0.2rem; font-size: 1rem; }
+.login__points span { color: #b9b5d3; font-size: 0.93rem; line-height: 1.45; }
+.login__footnote { margin: 0; color: #9b97b8; font-size: 0.85rem; }
+
+/* Colonne formulaire */
+.login__panel { display: grid; place-items: center; padding: 2rem; }
+.login__form {
+  width: 100%; max-width: 26rem;
+  background: var(--surface);
+  border: 1px solid var(--line);
+  border-radius: 10px;
+  padding: 2.25rem;
+}
+.login__form h1 { margin: 0 0 0.4rem; font: 700 1.6rem Georgia, "Times New Roman", serif; }
+.login__hint { margin: 0 0 1.5rem; color: var(--muted); font-size: 0.95rem; line-height: 1.5; }
+
+.login__alert {
+  margin-bottom: 1.25rem; padding: 0.75rem 0.9rem;
+  background: var(--error-bg); color: var(--error);
+  border-left: 3px solid var(--error); border-radius: 4px; font-size: 0.93rem;
+}
+
+.field { margin-bottom: 1.15rem; }
+.field label { display: block; margin-bottom: 0.4rem; font-weight: 600; font-size: 0.93rem; }
+.field input {
+  width: 100%; padding: 0.7rem 0.85rem; font: inherit; color: var(--ink);
+  background: var(--surface); border: 1px solid var(--line); border-radius: 6px;
+}
+.field input[aria-invalid="true"] { border-color: var(--error); }
+.field input:focus-visible,
+.field__toggle:focus-visible,
+.login__submit:focus-visible {
+  outline: 3px solid rgba(90, 64, 217, 0.45); outline-offset: 2px;
+}
+.field__error { margin: 0.4rem 0 0; color: var(--error); font-size: 0.88rem; }
+
+.field__password { position: relative; }
+.field__password input { padding-right: 2.9rem; }
+.field__toggle {
+  position: absolute; top: 50%; right: 0.4rem; transform: translateY(-50%);
+  display: grid; place-items: center; width: 2.2rem; height: 2.2rem;
+  border: 0; background: transparent; color: var(--muted); border-radius: 6px; cursor: pointer;
+}
+.field__toggle:hover { color: var(--ink); }
+
+.login__submit {
+  width: 100%; margin-top: 0.4rem; padding: 0.8rem 1rem;
+  font-size: 1rem; font-weight: 600; font-family: inherit; color: #fff;
+  background: var(--accent); border: 0; border-radius: 6px; cursor: pointer;
+}
+.login__submit:hover:not(:disabled) { background: var(--accent-dark); }
+.login__submit:disabled { opacity: 0.65; cursor: wait; }
+
+@media (max-width: 800px) {
+  .login { grid-template-columns: 1fr; }
+  .login__brand { padding: 1.5rem; gap: 1rem; }
+  .login__tagline { font-size: 1.25rem; }
+  .login__points, .login__footnote { display: none; }
+  .login__form { padding: 1.5rem; }
+}

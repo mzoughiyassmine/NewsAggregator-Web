@@ -1,26 +1,21 @@
-import { useEffect, useState } from 'react';
-import api from './services/api';
+import { Navigate, Route, Routes } from "react-router-dom";
+import ProtectedRoute from "./components/ProtectedRoute";
+import Dashboard from "./pages/Dashboard";
+import Login from "./pages/Login";
 
-function App() {
-    const [message, setMessage] = useState('');
-
-    useEffect(() => {
-        api.get('/api/test')
-            .then(response => {
-                setMessage(response.data);
-            })
-            .catch(error => {
-                console.error(error);
-                setMessage('Erreur de connexion au backend');
-            });
-    }, []);
-
-    return (
-        <div className="container mt-5">
-            <h1>NewsAggregator</h1>
-            <p>{message}</p>
-        </div>
-    );
+export default function App() {
+  return (
+    <Routes>
+      <Route path="/login" element={<Login />} />
+      <Route
+        path="/dashboard"
+        element={
+          <ProtectedRoute>
+            <Dashboard />
+          </ProtectedRoute>
+        }
+      />
+      <Route path="*" element={<Navigate to="/dashboard" replace />} />
+    </Routes>
+  );
 }
-
-export default App;
