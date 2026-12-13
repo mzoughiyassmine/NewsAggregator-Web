@@ -1,5 +1,5 @@
-import { useEffect, useState } from "react";
-import { Link } from "react-router-dom";
+import { useEffect, useRef, useState } from "react";
+import AdminLayout from "../components/AdminLayout";
 import CategoryForm from "../components/CategoryForm";
 import { deleteCategory, getCategories } from "../services/categoryService";
 import "../styles/sources.css";
@@ -16,9 +16,17 @@ function formatDate(value) {
     : date.toLocaleString("fr-FR", { dateStyle: "medium", timeStyle: "short" });
 }
 
-// Tri alphabétique français : « Économie » se place avant « Sport »
+// « Autres » toujours en premier, puis tri alphabétique français
 function sortByName(list) {
-  return [...list].sort((a, b) => a.name.localeCompare(b.name, "fr", { sensitivity: "base" }));
+  return [...list].sort((a, b) => {
+    const aDefault = isDefault(a);
+    const bDefault = isDefault(b);
+
+    if (aDefault && !bDefault) return -1;
+    if (!aDefault && bDefault) return 1;
+
+    return a.name.localeCompare(b.name, "fr", { sensitivity: "base" });
+  });
 }
 
 export default function Categories() {
@@ -30,6 +38,9 @@ export default function Categories() {
   const [editing, setEditing] = useState(null);
   const [confirmingId, setConfirmingId] = useState(null);
   const [deletingId, setDeletingId] = useState(null);
+  const [search, setSearch] = useState("");
+
+  const formRef = useRef(null);
 
   useEffect(() => {
     let cancelled = false;
@@ -50,6 +61,10 @@ export default function Categories() {
     };
   }, []);
 
+  const scrollToForm = () => {
+    formRef.current?.scrollIntoView({ behavior: "smooth", block: "start" });
+  };
+
   const handleSaved = (saved, mode) => {
     setActionError("");
     if (mode === "created") {
@@ -69,7 +84,7 @@ export default function Categories() {
     setActionError("");
     setConfirmingId(null);
     setEditing(category);
-    window.scrollTo({ top: 0, behavior: "smooth" });
+    scrollToForm();
   };
 
   const askDeleteConfirmation = (category) => {
@@ -97,39 +112,49 @@ export default function Categories() {
     }
   };
 
+  const query = search.trim().toLowerCase();
+  const filteredCategories = categories.filter((category) => {
+    if (!query) return true;
+    const keywords = (category.keywords ?? []).join(" ").toLowerCase();
+    return category.name.toLowerCase().includes(query) || keywords.includes(query);
+  });
+
   return (
-    <main className="sources">
-      <div className="sources__inner">
-        <header className="sources__header">
-          <h1 className="sources__title">Catégories</h1>
-          <Link className="sources__back" to="/dashboard">
-            ← Retour au tableau de bord
-          </Link>
+    <AdminLayout>
+      <main className="sources sources-page">
+        <header className="sources-page__header">
+          <div>
+            <p className="sources-page__eyebrow">ORGANISATION</p>
+            <h1 className="sources__title">Catégories</h1>
+          </div>
         </header>
 
-        <div className="sources__stack">
+        {notice && (
+          <p className="sources__notice sources-page__message" role="status">
+            {notice}
+          </p>
+        )}
+
+        {actionError && (
+          <p className="sources__alert sources-page__message" role="alert">
+            {actionError}
+          </p>
+        )}
+
+        <div className="sources-page__grid">
+          {/* LISTE */}
           <section className="sources__card">
-            <CategoryForm
-              key={editing ? editing.id : "new"}
-              category={editing}
-              onSaved={handleSaved}
-              onCancel={() => setEditing(null)}
-            />
-          </section>
+            <div className="sources-page__toolbar">
+              <input
+                type="search"
+                className="sources-page__search"
+                placeholder="Rechercher une catégorie"
+                aria-label="Rechercher une catégorie"
+                value={search}
+                onChange={(event) => setSearch(event.target.value)}
+              />
+            </div>
 
-          {notice && (
-            <p className="sources__notice" role="status">
-              {notice}
-            </p>
-          )}
-
-          {actionError && (
-            <p className="sources__alert" role="alert">
-              {actionError}
-            </p>
-          )}
-
-          <section className="sources__card">
             {loading && <p className="sources__state">Chargement des catégories…</p>}
 
             {!loading && error && (
@@ -142,7 +167,11 @@ export default function Categories() {
               <p className="sources__state">Aucune catégorie créée pour le moment.</p>
             )}
 
-            {!loading && !error && categories.length > 0 && (
+            {!loading && !error && categories.length > 0 && filteredCategories.length === 0 && (
+              <p className="sources__state">Aucune catégorie ne correspond à votre recherche.</p>
+            )}
+
+            {!loading && !error && filteredCategories.length > 0 && (
               <div className="sources__scroll">
                 <table className="sources__table">
                   <caption className="sources__sr">Liste des catégories</caption>
@@ -157,7 +186,7 @@ export default function Categories() {
                     </tr>
                   </thead>
                   <tbody>
-                    {categories.map((category) => {
+                    {filteredCategories.map((category) => {
                       const isDeleting = deletingId === category.id;
                       return (
                         <tr
@@ -227,8 +256,18 @@ export default function Categories() {
               </div>
             )}
           </section>
+
+          {/* FORMULAIRE */}
+          <section className="sources__card sources-page__form" ref={formRef}>
+            <CategoryForm
+              key={editing ? editing.id : "new"}
+              category={editing}
+              onSaved={handleSaved}
+              onCancel={() => setEditing(null)}
+            />
+          </section>
         </div>
-      </div>
-    </main>
+      </main>
+    </AdminLayout>
   );
 }

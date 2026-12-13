@@ -1,10 +1,13 @@
-import { useEffect, useState } from "react";
-import { Link } from "react-router-dom";
+import { useEffect, useRef, useState } from "react";
+import AdminLayout from "../components/AdminLayout";
 import SourceForm from "../components/SourceForm";
 import { deleteSource, getSources } from "../services/sourceService";
 import "../styles/sources.css";
 
-const STATUS_LABELS = { ACTIVE: "Active", INACTIVE: "Inactive" };
+const STATUS_LABELS = {
+  ACTIVE: "Active",
+  INACTIVE: "Désactivée",
+};
 
 function formatDate(value) {
   const date = new Date(value);
@@ -22,6 +25,11 @@ export default function Sources() {
   const [editing, setEditing] = useState(null);
   const [confirmingId, setConfirmingId] = useState(null);
   const [deletingId, setDeletingId] = useState(null);
+
+  const [search, setSearch] = useState("");
+  const [statusFilter, setStatusFilter] = useState("ALL");
+
+  const formRef = useRef(null);
 
   useEffect(() => {
     let cancelled = false;
@@ -42,6 +50,10 @@ export default function Sources() {
     };
   }, []);
 
+  const scrollToForm = () => {
+    formRef.current?.scrollIntoView({ behavior: "smooth", block: "start" });
+  };
+
   const handleSaved = (saved, mode) => {
     setActionError("");
     if (mode === "created") {
@@ -59,7 +71,7 @@ export default function Sources() {
     setActionError("");
     setConfirmingId(null);
     setEditing(source);
-    window.scrollTo({ top: 0, behavior: "smooth" });
+    scrollToForm();
   };
 
   const askDeleteConfirmation = (source) => {
@@ -85,39 +97,63 @@ export default function Sources() {
     }
   };
 
+  const query = search.trim().toLowerCase();
+  const filteredSources = sources.filter((source) => {
+    const matchesStatus = statusFilter === "ALL" || source.status === statusFilter;
+    const matchesSearch =
+      !query ||
+      source.name?.toLowerCase().includes(query) ||
+      source.url?.toLowerCase().includes(query);
+    return matchesStatus && matchesSearch;
+  });
+
   return (
-    <main className="sources">
-      <div className="sources__inner">
-        <header className="sources__header">
-          <h1 className="sources__title">Sources RSS</h1>
-          <Link className="sources__back" to="/dashboard">
-            ← Retour au tableau de bord
-          </Link>
+    <AdminLayout>
+      <main className="sources sources-page">
+        <header className="sources-page__header">
+          <div>
+            <p className="sources-page__eyebrow">COLLECTE AUTOMATIQUE</p>
+            <h1 className="sources__title">Sources RSS</h1>
+          </div>
         </header>
 
-        <div className="sources__stack">
+        {notice && (
+          <p className="sources__notice sources-page__message" role="status">
+            {notice}
+          </p>
+        )}
+
+        {actionError && (
+          <p className="sources__alert sources-page__message" role="alert">
+            {actionError}
+          </p>
+        )}
+
+        <div className="sources-page__grid">
+          {/* LISTE */}
           <section className="sources__card">
-            <SourceForm
-              key={editing ? editing.id : "new"}
-              source={editing}
-              onSaved={handleSaved}
-              onCancel={() => setEditing(null)}
-            />
-          </section>
+            <div className="sources-page__toolbar">
+              <input
+                type="search"
+                className="sources-page__search"
+                placeholder="Rechercher une source"
+                aria-label="Rechercher une source"
+                value={search}
+                onChange={(event) => setSearch(event.target.value)}
+              />
 
-          {notice && (
-            <p className="sources__notice" role="status">
-              {notice}
-            </p>
-          )}
+              <select
+                className="sources-page__filter"
+                aria-label="Filtrer par statut"
+                value={statusFilter}
+                onChange={(event) => setStatusFilter(event.target.value)}
+              >
+                <option value="ALL">Tous les statuts</option>
+                <option value="ACTIVE">Actives</option>
+                <option value="INACTIVE">Désactivées</option>
+              </select>
+            </div>
 
-          {actionError && (
-            <p className="sources__alert" role="alert">
-              {actionError}
-            </p>
-          )}
-
-          <section className="sources__card">
             {loading && <p className="sources__state">Chargement des sources…</p>}
 
             {!loading && error && (
@@ -130,14 +166,17 @@ export default function Sources() {
               <p className="sources__state">Aucune source RSS enregistrée pour le moment.</p>
             )}
 
-            {!loading && !error && sources.length > 0 && (
+            {!loading && !error && sources.length > 0 && filteredSources.length === 0 && (
+              <p className="sources__state">Aucune source ne correspond à votre recherche.</p>
+            )}
+
+            {!loading && !error && filteredSources.length > 0 && (
               <div className="sources__scroll">
                 <table className="sources__table">
                   <caption className="sources__sr">Liste des sources RSS</caption>
                   <thead>
                     <tr>
                       <th scope="col">Source</th>
-                      <th scope="col">URL du flux</th>
                       <th scope="col">Statut</th>
                       <th scope="col">Ajoutée le</th>
                       <th scope="col" className="sources__col-actions">
@@ -146,24 +185,21 @@ export default function Sources() {
                     </tr>
                   </thead>
                   <tbody>
-                    {sources.map((source) => {
+                    {filteredSources.map((source) => {
                       const isDeleting = deletingId === source.id;
+                      const statusKey = (source.status || "").toLowerCase();
+
                       return (
                         <tr
                           key={source.id}
                           className={editing?.id === source.id ? "sources__row--editing" : undefined}
                         >
-                          <td>
+                          <td title={source.description || undefined}>
                             <span className="sources__name">{source.name}</span>
-                            {source.description && (
-                              <p className="sources__desc">{source.description}</p>
-                            )}
+                            <p className="sources-page__url">{source.url}</p>
                           </td>
-                          <td className="sources__url">{source.url}</td>
                           <td>
-                            <span
-                              className={`sources__badge sources__badge--${source.status.toLowerCase()}`}
-                            >
+                            <span className={`sources__badge sources__badge--${statusKey}`}>
                               {STATUS_LABELS[source.status] ?? source.status}
                             </span>
                           </td>
@@ -222,8 +258,18 @@ export default function Sources() {
               </div>
             )}
           </section>
+
+          {/* FORMULAIRE */}
+          <section className="sources__card sources-page__form" ref={formRef}>
+            <SourceForm
+              key={editing ? editing.id : "new"}
+              source={editing}
+              onSaved={handleSaved}
+              onCancel={() => setEditing(null)}
+            />
+          </section>
         </div>
-      </div>
-    </main>
+      </main>
+    </AdminLayout>
   );
 }
