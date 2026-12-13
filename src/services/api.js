@@ -40,10 +40,14 @@ export async function loginAdmin(email, password) {
     return data;
   } catch (error) {
     if (!error.response) {
-      throw new Error("Serveur injoignable. Vérifiez que le backend est démarré.");
+      throw new Error("Serveur injoignable. Vérifiez que le backend est démarré.", {
+        cause: error,
+      });
     }
     // Le GlobalExceptionHandler renvoie toujours { message: "..." }
-    throw new Error(error.response.data?.message || "Connexion impossible. Réessayez.");
+    throw new Error(error.response.data?.message || "Connexion impossible. Réessayez.", {
+      cause: error,
+    });
   }
 }
 

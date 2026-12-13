@@ -1,4 +1,4 @@
-import { useState } from "react";
+import { useCallback, useState } from "react";
 import AdminLayout from "../components/AdminLayout";
 import PagedList, { formatDate } from "../components/PagedList";
 import { activateReader, blockReader, getReaders } from "../services/adminService";
@@ -11,6 +11,13 @@ const STATUS = {
 
 export default function Readers() {
   const [actionError, setActionError] = useState("");
+  const [search, setSearch] = useState("");
+  const [status, setStatus] = useState("");
+
+  const fetchReaders = useCallback(
+    (page, size) => getReaders(page, size, search, status),
+    [search, status]
+  );
 
   const handleBlock = async (reader, updateItem) => {
     const confirmed = window.confirm(
@@ -53,10 +60,32 @@ export default function Readers() {
           </p>
         )}
 
+        <div className="readers__filters">
+          <input
+            type="search"
+            className="sources-page__search"
+            placeholder="Rechercher par nom ou email..."
+            value={search}
+            onChange={(event) => setSearch(event.target.value)}
+          />
+
+          <select
+            className="readers__status-filter"
+            value={status}
+            onChange={(event) => setStatus(event.target.value)}
+            aria-label="Filtrer par statut"
+          >
+            <option value="">Tous les statuts</option>
+            <option value="ACTIVE">Actifs</option>
+            <option value="BLOCKED">Désactivés</option>
+          </select>
+        </div>
+
         <PagedList
-          fetchPage={getReaders}
+          key={`${search}-${status}`}
+          fetchPage={fetchReaders}
           columns={["Nom", "Email", "Inscrit le", "Statut", "Action"]}
-          emptyText="Aucun lecteur inscrit pour le moment."
+          emptyText="Aucun lecteur ne correspond à votre recherche."
           renderRow={(reader, updateItem) => (
             <tr key={reader.id}>
               <td className="sources__name">{reader.name}</td>

@@ -48,3 +48,37 @@
 .moderation__actions button + button {
   margin-left: 8px;
 }
+
+.readers__filters {
+  display: flex;
+  align-items: center;
+  gap: 12px;
+  margin-bottom: 16px;
+}
+
+.readers__filters .sources-page__search {
+  flex: 1;
+  min-width: 0;
+}
+
+.readers__status-filter {
+  min-width: 170px;
+  padding: 10px 14px;
+  border: 1px solid #ebeaf1;
+  border-radius: 30px;
+  background: white;
+  color: var(--ink);
+  font: inherit;
+  font-size: 13px;
+}
+
+@media (max-width: 600px) {
+  .readers__filters {
+    flex-direction: column;
+    align-items: stretch;
+  }
+
+  .readers__status-filter {
+    width: 100%;
+  }
+}

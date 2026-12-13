@@ -1,6 +1,7 @@
 import { useEffect, useState } from "react";
 import AdminLayout from "../components/AdminLayout";
 import { getArticles } from "../services/articleService";
+import { getCategories } from "../services/categoryService";
 import "../styles/sources.css";
 import "../styles/articles.css";
 
@@ -11,14 +12,18 @@ function formatDate(value) {
   const date = new Date(value);
   return Number.isNaN(date.getTime())
     ? "—"
-    : date.toLocaleString("fr-FR", { dateStyle: "medium", timeStyle: "short" });
+    : date.toLocaleString("fr-FR", {
+        dateStyle: "medium",
+        timeStyle: "short",
+      });
 }
 
-// Le lien vient d'un flux tiers : on n'accepte que http et https
 function safeHref(link) {
   try {
     const url = new URL(link);
-    return url.protocol === "http:" || url.protocol === "https:" ? url.href : null;
+    return url.protocol === "http:" || url.protocol === "https:"
+      ? url.href
+      : null;
   } catch {
     return null;
   }
@@ -27,13 +32,27 @@ function safeHref(link) {
 export default function Articles() {
   const [page, setPage] = useState(0);
   const [data, setData] = useState(null);
+  const [search, setSearch] = useState("");
+  const [categoryId, setCategoryId] = useState("");
+  const [period, setPeriod] = useState("all");
+  const [categories, setCategories] = useState([]);
   const [loading, setLoading] = useState(true);
   const [error, setError] = useState("");
 
+  // Charger les catégories
+  useEffect(() => {
+    getCategories()
+      .then((result) => setCategories(result))
+      .catch((err) => setError(err.message));
+  }, []);
+
+  // Charger les articles selon les filtres
   useEffect(() => {
     let cancelled = false;
+    setLoading(true);
+    setError("");
 
-    getArticles(page, PAGE_SIZE)
+    getArticles(page, PAGE_SIZE, search, categoryId, period)
       .then((result) => {
         if (!cancelled) setData(result);
       })
@@ -47,11 +66,25 @@ export default function Articles() {
     return () => {
       cancelled = true;
     };
-  }, [page]);
+  }, [page, search, categoryId, period]);
+
+  // Réinitialiser la pagination lors d'un changement de filtre
+  const handleSearch = (value) => {
+    setSearch(value);
+    setPage(0);
+  };
+
+  const handleCategoryChange = (value) => {
+    setCategoryId(value);
+    setPage(0);
+  };
+
+  const handlePeriodChange = (value) => {
+  setPeriod(value);
+  setPage(0);
+  };
 
   const goToPage = (next) => {
-    setLoading(true);
-    setError("");
     setPage(next);
     window.scrollTo({ top: 0, behavior: "smooth" });
   };
@@ -63,13 +96,61 @@ export default function Articles() {
       <main className="sources sources-page">
         <header className="sources-page__header">
           <div>
-            <p className="sources-page__eyebrow">COLLECTE AUTOMATIQUE</p>
+            <p className="sources-page__eyebrow">
+              COLLECTE AUTOMATIQUE
+            </p>
             <h1 className="sources__title">Articles collectés</h1>
           </div>
         </header>
 
         <section className="sources__card">
-          {loading && <p className="sources__state">Chargement des articles…</p>}
+
+          {/* Recherche et filtre par catégorie */}
+          <div className="articles__filters">
+
+            <div className="articles__search">
+              <span className="articles__search-icon">⌕</span>
+              <input
+                type="search"
+                placeholder="Rechercher un article ou une source..."
+                value={search}
+                onChange={(e) => handleSearch(e.target.value)}
+                aria-label="Rechercher un article ou une source"
+              />
+            </div>
+
+            <select
+              className="articles__category-filter"
+              value={categoryId}
+              onChange={(e) => handleCategoryChange(e.target.value)}
+              aria-label="Filtrer par catégorie"
+            >
+              <option value="">Toutes les catégories</option>
+
+              {categories.map((category) => (
+                <option key={category.id} value={category.id}>
+                  {category.name}
+                </option>
+              ))}
+            </select>
+            <select
+              className="articles__category-filter"
+              value={period}
+              onChange={(e) => handlePeriodChange(e.target.value)}
+              aria-label="Filtrer par date de collecte" >
+              <option value="all">Toutes les dates</option>
+              <option value="today">Aujourd'hui</option>
+              <option value="7days">Les 7 derniers jours</option>
+              <option value="30days">Les 30 derniers jours</option>
+            </select>
+
+          </div>
+
+          {loading && (
+            <p className="sources__state">
+              Chargement des articles…
+            </p>
+          )}
 
           {!loading && error && (
             <p className="sources__alert" role="alert">
@@ -79,20 +160,26 @@ export default function Articles() {
 
           {!loading && !error && items.length === 0 && (
             <p className="sources__state">
-              Aucun article collecté pour le moment. La collecte a lieu toutes les 60 minutes.
+              {search || categoryId || period !== "all"
+                ? "Aucun article ne correspond à votre recherche."
+                : "Aucun article collecté pour le moment. La collecte a lieu toutes les 60 minutes."}
             </p>
           )}
 
           {!loading && !error && items.length > 0 && (
             <>
               <p className="articles__meta">
-                {data.totalElements} article{data.totalElements > 1 ? "s" : ""} collecté
+                {data.totalElements} article
+                {data.totalElements > 1 ? "s" : ""} trouvé
                 {data.totalElements > 1 ? "s" : ""}
               </p>
 
               <div className="sources__scroll">
                 <table className="sources__table">
-                  <caption className="sources__sr">Liste des articles collectés</caption>
+                  <caption className="sources__sr">
+                    Liste des articles collectés
+                  </caption>
+
                   <thead>
                     <tr>
                       <th scope="col">Titre</th>
@@ -102,9 +189,11 @@ export default function Articles() {
                       <th scope="col">Collecté le</th>
                     </tr>
                   </thead>
+
                   <tbody>
                     {items.map((article) => {
                       const href = safeHref(article.link);
+
                       return (
                         <tr key={article.id}>
                           <td className="articles__title-cell">
@@ -118,19 +207,31 @@ export default function Articles() {
                                 {article.title}
                               </a>
                             ) : (
-                              <span className="sources__name">{article.title}</span>
+                              <span className="sources__name">
+                                {article.title}
+                              </span>
                             )}
                           </td>
+
                           <td>{article.sourceName}</td>
+
                           <td>
                             {article.categoryName ? (
-                              <span className="articles__category">{article.categoryName}</span>
+                              <span className="articles__category">
+                                {article.categoryName}
+                              </span>
                             ) : (
                               "—"
                             )}
                           </td>
-                          <td className="sources__date">{formatDate(article.publishedAt)}</td>
-                          <td className="sources__date">{formatDate(article.collectedAt)}</td>
+
+                          <td className="sources__date">
+                            {formatDate(article.publishedAt)}
+                          </td>
+
+                          <td className="sources__date">
+                            {formatDate(article.collectedAt)}
+                          </td>
                         </tr>
                       );
                     })}
@@ -138,7 +239,10 @@ export default function Articles() {
                 </table>
               </div>
 
-              <nav className="articles__pager" aria-label="Pagination des articles">
+              <nav
+                className="articles__pager"
+                aria-label="Pagination des articles"
+              >
                 <button
                   type="button"
                   className="sources__btn"
@@ -147,9 +251,11 @@ export default function Articles() {
                 >
                   ← Précédent
                 </button>
+
                 <span>
                   Page {data.page + 1} sur {data.totalPages}
                 </span>
+
                 <button
                   type="button"
                   className="sources__btn"

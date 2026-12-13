@@ -3,6 +3,7 @@ import AdminLayout from "../components/AdminLayout";
 import CategoryForm from "../components/CategoryForm";
 import { deleteCategory, getCategories } from "../services/categoryService";
 import "../styles/sources.css";
+import "../styles/categories.css";
 
 // Même valeur que CategoryInitializer.DEFAULT_KEY côté Backend
 const DEFAULT_KEY = "autres";
@@ -16,16 +17,45 @@ function formatDate(value) {
     : date.toLocaleString("fr-FR", { dateStyle: "medium", timeStyle: "short" });
 }
 
-// « Autres » toujours en premier, puis tri alphabétique français
-function sortByName(list) {
+function isWithinCreationPeriod(value, period) {
+  if (period === "all") return true;
+
+  if (!value) return false;
+
+  const createdAt = new Date(value);
+
+  if (Number.isNaN(createdAt.getTime())) return false;
+
+  const now = new Date();
+
+  // Début de la journée actuelle
+  const today = new Date(
+    now.getFullYear(),
+    now.getMonth(),
+    now.getDate()
+  );
+
+  // Début de demain (limite exclusive)
+  const tomorrow = new Date(today);
+  tomorrow.setDate(tomorrow.getDate() + 1);
+
+  let startDate = new Date(today);
+
+  if (period === "7days") {
+    startDate.setDate(startDate.getDate() - 6);
+  } else if (period === "30days") {
+    startDate.setDate(startDate.getDate() - 29);
+  }
+
+  return createdAt >= startDate && createdAt < tomorrow;
+}
+
+function sortByDate(list) {
   return [...list].sort((a, b) => {
-    const aDefault = isDefault(a);
-    const bDefault = isDefault(b);
+    const dateA = a.createdAt ? new Date(a.createdAt).getTime() : 0;
+    const dateB = b.createdAt ? new Date(b.createdAt).getTime() : 0;
 
-    if (aDefault && !bDefault) return -1;
-    if (!aDefault && bDefault) return 1;
-
-    return a.name.localeCompare(b.name, "fr", { sensitivity: "base" });
+    return dateB - dateA;
   });
 }
 
@@ -39,6 +69,7 @@ export default function Categories() {
   const [confirmingId, setConfirmingId] = useState(null);
   const [deletingId, setDeletingId] = useState(null);
   const [search, setSearch] = useState("");
+  const [period, setPeriod] = useState("all");
 
   const formRef = useRef(null);
 
@@ -47,7 +78,7 @@ export default function Categories() {
 
     getCategories()
       .then((data) => {
-        if (!cancelled) setCategories(sortByName(data));
+        if (!cancelled) setCategories(sortByDate(data));
       })
       .catch((err) => {
         if (!cancelled) setError(err.message);
@@ -68,11 +99,11 @@ export default function Categories() {
   const handleSaved = (saved, mode) => {
     setActionError("");
     if (mode === "created") {
-      setCategories((current) => sortByName([...current, saved]));
+      setCategories((current) => sortByDate([...current, saved]));
       setNotice(`La catégorie « ${saved.name} » a été créée.`);
     } else {
       setCategories((current) =>
-        sortByName(current.map((c) => (c.id === saved.id ? saved : c)))
+        sortByDate(current.map((c) => (c.id === saved.id ? saved : c)))
       );
       setEditing(null);
       setNotice(`La catégorie « ${saved.name} » a été modifiée.`);
@@ -114,10 +145,12 @@ export default function Categories() {
 
   const query = search.trim().toLowerCase();
   const filteredCategories = categories.filter((category) => {
-    if (!query) return true;
     const keywords = (category.keywords ?? []).join(" ").toLowerCase();
-    return category.name.toLowerCase().includes(query) || keywords.includes(query);
+    const matchesSearch =!query ||category.name.toLowerCase().includes(query) ||keywords.includes(query);
+    const matchesDate = isWithinCreationPeriod(category.createdAt,period);
+    return matchesSearch && matchesDate;
   });
+
 
   return (
     <AdminLayout>
@@ -144,7 +177,7 @@ export default function Categories() {
         <div className="sources-page__grid">
           {/* LISTE */}
           <section className="sources__card">
-            <div className="sources-page__toolbar">
+            <div className="categories__toolbar">
               <input
                 type="search"
                 className="sources-page__search"
@@ -153,6 +186,17 @@ export default function Categories() {
                 value={search}
                 onChange={(event) => setSearch(event.target.value)}
               />
+              <select
+                className="categories__date-filter"
+                aria-label="Filtrer par date de création"
+                value={period}
+                onChange={(event) => setPeriod(event.target.value)}
+              >
+                <option value="all">Toutes les dates</option>
+                <option value="today">Aujourd'hui</option>
+                <option value="7days">7 derniers jours</option>
+                <option value="30days">30 derniers jours</option>
+              </select>
             </div>
 
             {loading && <p className="sources__state">Chargement des catégories…</p>}

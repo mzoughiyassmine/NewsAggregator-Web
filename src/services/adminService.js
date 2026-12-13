@@ -8,9 +8,11 @@ function toError(error, fallback) {
   return new Error(error.response.data?.message || fallback);
 }
 
-export async function getReaders(page = 0, size = 20) {
+export async function getReaders(page = 0, size = 20, search = "", status = "") {
   try {
-    const { data } = await api.get("/admin/readers", { params: { page, size } });
+    const { data } = await api.get("/admin/readers", {
+      params: { page, size, search, status },
+    });
     return data;
   } catch (error) {
     throw toError(error, "Impossible de charger les lecteurs.");

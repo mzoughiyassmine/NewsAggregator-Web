@@ -8,10 +8,18 @@ function toError(error, fallback) {
   return new Error(error.response.data?.message || fallback);
 }
 
-// GET /api/admin/articles?page=0&size=20 -> { items, page, size, totalElements, totalPages }
-export async function getArticles(page = 0, size = 20) {
+export async function getArticles(page = 0,size = 20,search = "",categoryId = "",period = "all") {
   try {
-    const { data } = await api.get("/admin/articles", { params: { page, size } });
+    const { data } = await api.get("/admin/articles", {
+      params: {
+        page,
+        size,
+        search: search.trim() || undefined,
+        categoryId: categoryId || undefined,
+        period: period === "all" ? undefined : period,
+      },
+    });
+
     return data;
   } catch (error) {
     throw toError(error, "Impossible de charger les articles.");
