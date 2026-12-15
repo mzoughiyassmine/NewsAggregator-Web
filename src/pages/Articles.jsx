@@ -1,5 +1,6 @@
 import { useEffect, useState } from "react";
 import AdminLayout from "../components/AdminLayout";
+import Pager from "../components/Pager";
 import { getArticles } from "../services/articleService";
 import { getCategories } from "../services/categoryService";
 import "../styles/sources.css";
@@ -80,8 +81,8 @@ export default function Articles() {
   };
 
   const handlePeriodChange = (value) => {
-  setPeriod(value);
-  setPage(0);
+    setPeriod(value);
+    setPage(0);
   };
 
   const goToPage = (next) => {
@@ -96,18 +97,14 @@ export default function Articles() {
       <main className="sources sources-page">
         <header className="sources-page__header">
           <div>
-            <p className="sources-page__eyebrow">
-              COLLECTE AUTOMATIQUE
-            </p>
+            <p className="sources-page__eyebrow">COLLECTE AUTOMATIQUE</p>
             <h1 className="sources__title">Articles collectés</h1>
           </div>
         </header>
 
         <section className="sources__card">
-
-          {/* Recherche et filtre par catégorie */}
+          {/* Recherche et filtres */}
           <div className="articles__filters">
-
             <div className="articles__search">
               <span className="articles__search-icon">⌕</span>
               <input
@@ -126,31 +123,27 @@ export default function Articles() {
               aria-label="Filtrer par catégorie"
             >
               <option value="">Toutes les catégories</option>
-
               {categories.map((category) => (
                 <option key={category.id} value={category.id}>
                   {category.name}
                 </option>
               ))}
             </select>
+
             <select
               className="articles__category-filter"
               value={period}
               onChange={(e) => handlePeriodChange(e.target.value)}
-              aria-label="Filtrer par date de collecte" >
+              aria-label="Filtrer par date de collecte"
+            >
               <option value="all">Toutes les dates</option>
               <option value="today">Aujourd'hui</option>
               <option value="7days">Les 7 derniers jours</option>
               <option value="30days">Les 30 derniers jours</option>
             </select>
-
           </div>
 
-          {loading && (
-            <p className="sources__state">
-              Chargement des articles…
-            </p>
-          )}
+          {loading && <p className="sources__state">Chargement des articles…</p>}
 
           {!loading && error && (
             <p className="sources__alert" role="alert">
@@ -176,10 +169,7 @@ export default function Articles() {
 
               <div className="sources__scroll">
                 <table className="sources__table">
-                  <caption className="sources__sr">
-                    Liste des articles collectés
-                  </caption>
-
+                  <caption className="sources__sr">Liste des articles collectés</caption>
                   <thead>
                     <tr>
                       <th scope="col">Titre</th>
@@ -189,7 +179,6 @@ export default function Articles() {
                       <th scope="col">Collecté le</th>
                     </tr>
                   </thead>
-
                   <tbody>
                     {items.map((article) => {
                       const href = safeHref(article.link);
@@ -207,31 +196,19 @@ export default function Articles() {
                                 {article.title}
                               </a>
                             ) : (
-                              <span className="sources__name">
-                                {article.title}
-                              </span>
+                              <span className="sources__name">{article.title}</span>
                             )}
                           </td>
-
                           <td>{article.sourceName}</td>
-
                           <td>
                             {article.categoryName ? (
-                              <span className="articles__category">
-                                {article.categoryName}
-                              </span>
+                              <span className="articles__category">{article.categoryName}</span>
                             ) : (
                               "—"
                             )}
                           </td>
-
-                          <td className="sources__date">
-                            {formatDate(article.publishedAt)}
-                          </td>
-
-                          <td className="sources__date">
-                            {formatDate(article.collectedAt)}
-                          </td>
+                          <td className="sources__date">{formatDate(article.publishedAt)}</td>
+                          <td className="sources__date">{formatDate(article.collectedAt)}</td>
                         </tr>
                       );
                     })}
@@ -239,32 +216,7 @@ export default function Articles() {
                 </table>
               </div>
 
-              <nav
-                className="articles__pager"
-                aria-label="Pagination des articles"
-              >
-                <button
-                  type="button"
-                  className="sources__btn"
-                  onClick={() => goToPage(page - 1)}
-                  disabled={page === 0}
-                >
-                  ← Précédent
-                </button>
-
-                <span>
-                  Page {data.page + 1} sur {data.totalPages}
-                </span>
-
-                <button
-                  type="button"
-                  className="sources__btn"
-                  onClick={() => goToPage(page + 1)}
-                  disabled={page + 1 >= data.totalPages}
-                >
-                  Suivant →
-                </button>
-              </nav>
+              <Pager page={page} totalPages={data.totalPages} onChange={goToPage} />
             </>
           )}
         </section>

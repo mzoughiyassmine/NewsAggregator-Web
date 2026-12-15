@@ -67,9 +67,17 @@ export default function Login() {
     <main className="login">
       <aside className="login__brand">
         <div className="login__logo">
-          <span className="login__mark" aria-hidden="true">N</span>
-          <span className="login__name">Newsly</span>
-        </div>
+        <img
+          src="/logo-news.png"
+          alt=""
+          className="login__logo-img"
+          width="40"
+          height="40"
+        />
+        <span className="login__name">
+          Newsly<span className="login__dot">.</span>
+        </span>
+      </div>
 
         <div className="login__main">
           <p className="login__tagline">Gérez les sources, les articles et les lecteurs depuis un seul espace.</p>

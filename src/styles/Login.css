@@ -111,3 +111,12 @@ body {
   .login__points, .login__footnote { display: none; }
   .login__form { padding: 1.5rem; }
 }
+.login__logo-img {
+  width: 40px;
+  height: 40px;
+  object-fit: contain;
+}
+
+.login__dot {
+  color: var(--primary, #5b4bdb);
+}

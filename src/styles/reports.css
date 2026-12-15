@@ -1,0 +1,108 @@
+/* Barre de filtres de la page Signalements */
+
+.reports-filters {
+  display: flex;
+  flex-direction: column;
+  gap: 12px;
+  margin-bottom: 20px;
+}
+
+.reports-filters__row {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  gap: 10px;
+}
+
+.reports-filters__search,
+.reports-filters__select {
+  height: 44px;
+  border: 1px solid #e3e3ec;
+  border-radius: 999px;
+  background: #fff;
+  color: inherit;
+  font: inherit;
+  font-size: 14px;
+}
+
+.reports-filters__search {
+  flex: 1 1 240px;
+  min-width: 0;
+  padding: 0 18px;
+}
+
+.reports-filters__select {
+  flex: 0 0 auto;
+  max-width: 100%;
+  padding: 0 14px;
+  cursor: pointer;
+}
+
+.reports-filters__search:focus,
+.reports-filters__select:focus {
+  outline: none;
+  border-color: #5b3fd0;
+  box-shadow: 0 0 0 3px rgba(91, 63, 208, 0.12);
+}
+
+/* Onglets de statut */
+.reports-tabs {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 6px;
+}
+
+.reports-tab {
+  display: inline-flex;
+  align-items: center;
+  gap: 8px;
+  padding: 7px 14px;
+  border: 1px solid transparent;
+  border-radius: 999px;
+  background: transparent;
+  color: #6b6b7b;
+  font: inherit;
+  font-size: 14px;
+  cursor: pointer;
+}
+
+.reports-tab:hover {
+  background: #f4f3fa;
+}
+
+.reports-tab--active,
+.reports-tab--active:hover {
+  background: #ede9fc;
+  color: #5b3fd0;
+  font-weight: 600;
+}
+
+.reports-tab__count {
+  min-width: 20px;
+  padding: 0 6px;
+  border-radius: 999px;
+  background: rgba(0, 0, 0, 0.06);
+  font-size: 12px;
+  line-height: 20px;
+  text-align: center;
+}
+
+.reports-tab--active .reports-tab__count {
+  background: #fff;
+}
+
+.reports-filters__reset {
+  margin-left: auto;
+  padding: 6px 4px;
+  border: none;
+  background: none;
+  color: #5b3fd0;
+  font: inherit;
+  font-size: 13px;
+  font-weight: 600;
+  cursor: pointer;
+}
+
+.reports-filters__reset:hover {
+  text-decoration: underline;
+}

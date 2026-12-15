@@ -29,15 +29,27 @@
   text-decoration: none;
 }
 
+.admin__brand-row {
+  display: flex;
+  align-items: center;
+  gap: 10px;
+}
+
+.admin__brand-logo {
+  width: 40px;
+  height: 40px;
+  object-fit: contain;
+  flex-shrink: 0;
+}
+
 .admin__brand-name {
-  color: #1f1b33;
-  font-size: 22px;
-  font-weight: 800;
-  letter-spacing: -0.8px;
+  font-size: 24px;
+  font-weight: 700;
+  line-height: 1;
 }
 
 .admin__brand-dot {
-  color: #5b3fd1;
+  color: var(--primary, #5b4bdb); /* remplacez par la couleur principale de votre CSS */
 }
 
 .admin__brand-sub {
