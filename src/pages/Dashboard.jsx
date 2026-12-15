@@ -279,15 +279,16 @@ export default function Dashboard() {
           </article>
 
           <article className="dashboard__stat-card dashboard__stat-card--highlight">
-            <p className="dashboard__stat-label">Résumés IA générés</p>
-            {/* TODO : à brancher quand la partie résumés IA sera développée */}
-            <strong className="dashboard__stat-number">—</strong>
+            <p className="dashboard__stat-label">Résumés IA générés aujourd'hui</p>
+            <strong className="dashboard__stat-number">
+              {display(stats?.summariesToday, errors.stats)}
+            </strong>
           </article>
 
           <article className="dashboard__stat-card">
-            <p className="dashboard__stat-label">Articles signalés</p>
+            <p className="dashboard__stat-label">Signalements non traités</p>
             <strong className="dashboard__stat-number">
-              {display(stats?.reportedArticles, errors.stats)}
+              {display(stats?.pendingReports, errors.stats)}
             </strong>
           </article>
         </section>
@@ -426,7 +427,6 @@ export default function Dashboard() {
                     <th>Titre</th>
                     <th>Source</th>
                     <th>Catégorie</th>
-                    <th>Résumé IA</th>
                     <th>Collecté le</th>
                   </tr>
                 </thead>
@@ -449,7 +449,6 @@ export default function Dashboard() {
                         </td>
                         <td>{article.sourceName || "—"}</td>
                         <td>{article.categoryName || "Non catégorisé"}</td>
-                        <td>—</td>
                         <td>
                           {collected
                             ? collected.toLocaleString("fr-FR", {

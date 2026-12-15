@@ -16,11 +16,20 @@ export default function AdminLayout({ children }) {
     <div className="admin">
       <aside className="admin__sidebar">
         <Link to="/dashboard" className="admin__brand">
+        <span className="admin__brand-row">
+          <img
+            src="/logo-news.png"
+            alt=""
+            className="admin__brand-logo"
+            width="40"
+            height="40"
+          />
           <span className="admin__brand-name">
             Newsly<span className="admin__brand-dot">.</span>
           </span>
-          <span className="admin__brand-sub">Administration</span>
-        </Link>
+        </span>
+        <span className="admin__brand-sub">Administration</span>
+      </Link>
 
         <nav className="admin__nav" aria-label="Navigation principale">
           {NAV_ITEMS.map((item) => {

@@ -1,0 +1,41 @@
+.pager {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  justify-content: space-between;
+  gap: 12px;
+  margin-top: 16px;
+  color: #8a869b;
+  font-size: 12px;
+}
+
+.pager__pages,
+.pager__jump,
+.pager__jump label {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  gap: 6px;
+}
+
+.pager__number {
+  min-width: 32px;
+  padding: 6px 8px;
+  border: 1px solid #ebeaf1;
+  border-radius: 8px;
+  background: #fff;
+  color: #1f1b33;
+}
+
+.pager__number--active {
+  border-color: #5b3fd1;
+  background: #5b3fd1;
+  color: #fff;
+}
+
+.pager__jump input {
+  width: 70px;
+  padding: 6px 8px;
+  border: 1px solid #ebeaf1;
+  border-radius: 8px;
+}

@@ -11,20 +11,39 @@ export function formatDate(value) {
     : date.toLocaleString("fr-FR", { dateStyle: "medium", timeStyle: "short" });
 }
 
-// Carte avec chargement, erreur, liste vide, tableau et pagination
-export default function PagedList({ fetchPage, columns, emptyText, renderRow }) {
+// Carte avec barre d'outils (optionnelle), chargement, erreur, liste vide, tableau et pagination
+// - toolbar  : éléments affichés en haut de la carte (recherche, filtres)
+// - resetKey : quand cette valeur change (ex. un filtre), on revient à la première page
+export default function PagedList({
+  fetchPage,
+  columns,
+  emptyText,
+  renderRow,
+  toolbar = null,
+  resetKey = "",
+}) {
   const [page, setPage] = useState(0);
+  const [prevResetKey, setPrevResetKey] = useState(resetKey);
   const [version, setVersion] = useState(0);
   const [data, setData] = useState(null);
   const [loading, setLoading] = useState(true);
   const [error, setError] = useState("");
+
+  // Retour à la première page quand un filtre change
+  if (resetKey !== prevResetKey) {
+    setPrevResetKey(resetKey);
+    setPage(0);
+  }
 
   useEffect(() => {
     let cancelled = false;
 
     fetchPage(page, 20)
       .then((result) => {
-        if (!cancelled) setData(result);
+        if (!cancelled) {
+          setError("");
+          setData(result);
+        }
       })
       .catch((err) => {
         if (!cancelled) setError(err.message);
@@ -57,6 +76,8 @@ export default function PagedList({ fetchPage, columns, emptyText, renderRow }) 
 
   return (
     <section className="sources__card">
+      {toolbar}
+
       {loading && <p className="sources__state">Chargement…</p>}
 
       {!loading && error && (
@@ -89,27 +110,27 @@ export default function PagedList({ fetchPage, columns, emptyText, renderRow }) 
           </div>
 
           {data.totalPages > 1 && (
-              <nav className="articles__pager" aria-label="Pagination">
-                <button
-                  type="button"
-                  className="sources__btn"
-                  onClick={() => goToPage(page - 1)}
-                  disabled={page === 0}
-                >
-                  ← Précédent
-                </button>
-                <span>
-                  Page {page + 1} sur {data.totalPages}
-                </span>
-                <button
-                  type="button"
-                  className="sources__btn"
-                  onClick={() => goToPage(page + 1)}
-                  disabled={page + 1 >= data.totalPages}
-                >
-                  Suivant →
-                </button>
-              </nav>
+            <nav className="articles__pager" aria-label="Pagination">
+              <button
+                type="button"
+                className="sources__btn"
+                onClick={() => goToPage(page - 1)}
+                disabled={page === 0}
+              >
+                ← Précédent
+              </button>
+              <span>
+                Page {page + 1} sur {data.totalPages}
+              </span>
+              <button
+                type="button"
+                className="sources__btn"
+                onClick={() => goToPage(page + 1)}
+                disabled={page + 1 >= data.totalPages}
+              >
+                Suivant →
+              </button>
+            </nav>
           )}
         </>
       )}
